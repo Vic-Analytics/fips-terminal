@@ -5,9 +5,18 @@ This file only builds the frame every page shares:
 The pages live in views/, the factor config in lib/factors.py, the fit-score
 engine in lib/scoring.py, and all styling in assets/terminal.css.
 """
+import sys
+
 import streamlit as st
 
-from lib import state, ui
+# When new code is pushed, Streamlit Cloud updates the files, but a running server can
+# keep the OLD copies of our lib/ modules in memory (that broke the site once). Forgetting
+# them at the start of every run makes each page import the files as they are on disk.
+# They are a few small files, so this costs milliseconds; the data stays cached.
+for _name in [m for m in sys.modules if m == "lib" or m.startswith("lib.")]:
+    del sys.modules[_name]
+
+from lib import state, ui  # noqa: E402  (must come after the cleanup above)
 
 st.set_page_config(page_title=ui.SITE_NAME, page_icon="▮", layout="wide",
                    initial_sidebar_state="collapsed")
