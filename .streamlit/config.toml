@@ -1,0 +1,34 @@
+# FIPS TERMINAL theme. Every page inherits these settings.
+# The finer details (panels, F-keys, status bar) live in assets/terminal.css.
+
+[theme]
+base = "dark"
+primaryColor = "#FFB000"              # amber: primary accent
+backgroundColor = "#0A0A0A"           # page background
+secondaryBackgroundColor = "#121212"  # panels and input boxes
+textColor = "#E8E8E8"
+borderColor = "#2A2A2A"
+showWidgetBorder = true
+linkColor = "#3DB9FF"                 # cyan accent
+greenColor = "#00D26A"
+redColor = "#FF4D4D"
+orangeColor = "#FFB000"
+blueColor = "#3DB9FF"
+grayColor = "#8A8A8A"
+baseRadius = "none"                   # square corners, like a terminal
+buttonRadius = "none"
+baseFontSize = 15                     # never below 14px
+font = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+headingFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+dataframeBorderColor = "#2A2A2A"
+dataframeHeaderBackgroundColor = "#121212"
+dataframeHeaderTextColor = "#FFB000"
+chartCategoricalColors = ["#FFB000", "#3DB9FF", "#00D26A", "#FF4D4D", "#8A8A8A"]
+
+[client]
+toolbarMode = "minimal"               # hide developer menus from visitors
+showSidebarNavigation = false         # navigation is the F-key bar instead
+
+[server]
+runOnSave = true

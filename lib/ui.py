@@ -1,0 +1,81 @@
+"""Shared screen pieces: theme loading, top bar, F-key navigation, status bar, panel headers.
+
+Everything here is plain Streamlit plus a little HTML. The only script is
+assets/terminal.js, loaded once in load_theme(); if it fails, nothing breaks.
+"""
+from datetime import datetime, timezone
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+from lib.data import load_counties, split_by_blanks
+from lib.factors import FACTORS
+
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+SITE_NAME = "FIPS TERMINAL"
+TAGLINE = "Where should a finance graduate live? US counties ranked by your priorities"
+
+
+@st.cache_data(show_spinner=False)
+def get_data():
+    """Load the county table once per server and apply the blank-value rule (lib/data.py)."""
+    df = load_counties()
+    scored, excluded, blank_counts = split_by_blanks(df)
+    return df, scored, excluded, blank_counts
+
+
+def load_theme():
+    """Load the one CSS file and the one JS helper into the page."""
+    css = (ASSETS / "terminal.css").read_text(encoding="utf-8")
+    st.html(f"<style>{css}</style>")
+    try:
+        js = (ASSETS / "terminal.js").read_text(encoding="utf-8")
+        st.html(f"<script>{js}</script>", unsafe_allow_javascript=True)
+    except Exception:            # decoration only: the site works without it
+        pass
+
+
+def top_bar():
+    """Site name on the left, live clock on the right (server time until the JS clock starts)."""
+    now = datetime.now(timezone.utc).strftime("%d %b %Y  %H:%M:%S UTC").upper()
+    st.html(f"""
+    <div class="fips-topbar">
+      <div>
+        <div class="fips-brand"><span class="cursor-block"></span>{SITE_NAME}</div>
+        <div class="fips-tagline">{escape(TAGLINE)}</div>
+      </div>
+      <div class="fips-clock"><span class="live">● LIVE</span><span id="fips-clock-time">{now}</span></div>
+    </div>""")
+
+
+def fkey_nav(pages, current):
+    """One row of function-key buttons. Each is a real page link; the current one is amber."""
+    with st.container(key="fkeys", horizontal=True):
+        for page in pages:
+            st.page_link(page, label=page.title, width="stretch")
+    # Highlight the current page's key (CSS can't know which page is open, Python can).
+    idx = [p.url_path for p in pages].index(current.url_path) + 1
+    st.html(f"""<style>
+      .st-key-fkeys > div:nth-child({idx}) [data-testid="stPageLink"] a {{
+        background: var(--amber); border-color: var(--amber); }}
+      .st-key-fkeys > div:nth-child({idx}) [data-testid="stPageLink"] a p {{ color: #0A0A0A; }}
+    </style>""")
+
+
+def status_bar():
+    """Fixed bottom bar: data as-of dates and the scored / excluded counts, computed from the data."""
+    df, scored, excluded, _ = get_data()
+    asof = " · ".join(f["asof"] for f in FACTORS)
+    st.html(f"""
+    <div class="fips-statusbar">
+      <span>DATA AS OF: <b>{asof}</b></span>
+      <span>COUNTIES SCORED: <b class="ok">{len(scored):,}</b></span>
+      <span>EXCLUDED FOR BLANK VALUES: <b class="warn">{len(excluded):,}</b> of {len(df):,}</span>
+    </div>""")
+
+
+def panel_head(title, note=""):
+    """Amber uppercase panel title with an optional dim note on the right."""
+    st.html(f'<div class="fips-panel-head"><span class="fips-panel-title">{escape(title)}</span>'
+            f'<span class="fips-panel-note">{escape(note)}</span></div>')

@@ -1,0 +1,128 @@
+/* =====================================================================
+   FIPS TERMINAL: the one stylesheet. app.py loads it on every page.
+   Palette and font come from the project brief; .streamlit/config.toml
+   sets the same colors for Streamlit's own widgets.
+   Rule: style never hides information. Text stays >= 14px with strong
+   contrast, and every number keeps its label and unit.
+   ===================================================================== */
+
+:root {
+  --bg: #0A0A0A;        /* page background */
+  --panel: #121212;     /* panels */
+  --border: #2A2A2A;    /* 1px panel borders */
+  --amber: #FFB000;     /* primary */
+  --green: #00D26A;     /* positive / above median */
+  --red: #FF4D4D;       /* negative / below median */
+  --cyan: #3DB9FF;      /* accent / second county */
+  --dim: #8A8A8A;       /* dim labels */
+  --text: #E8E8E8;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+/* ---- page frame --------------------------------------------------- */
+html, body, .stApp { background: var(--bg); font-family: var(--mono); }
+
+/* Streamlit's own header bar is replaced by our top bar. */
+header[data-testid="stHeader"] { display: none; }
+
+/* Dense layout: less empty space at the top, room for the status bar at the bottom. */
+.stMainBlockContainer, .block-container {
+  padding-top: 0.75rem !important;
+  padding-bottom: 4.5rem !important;     /* keeps content clear of the fixed status bar */
+  max-width: 1400px;
+}
+
+/* Uppercase, letter-spaced labels for headings and column names. */
+h1, h2, h3, h4, label, .fips-label,
+[data-testid="stWidgetLabel"] p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+h1 { font-size: 1.35rem !important; color: var(--amber); }
+h2 { font-size: 1.15rem !important; color: var(--amber); }
+h3 { font-size: 1.0rem !important; color: var(--text); }
+
+/* Paragraph text on the methodology page stays in normal sentence case. */
+.fips-prose p, .fips-prose li { text-transform: none; letter-spacing: normal; line-height: 1.6; }
+
+/* ---- top bar ------------------------------------------------------ */
+.fips-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--panel); border: 1px solid var(--border);
+  border-top: 2px solid var(--amber);
+  padding: 0.45rem 0.9rem; margin-bottom: 0.5rem;
+}
+.fips-brand { color: var(--amber); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.18em; }
+.fips-brand .cursor-block { display: inline-block; width: 0.6em; height: 1em; background: var(--amber);
+  vertical-align: -0.12em; margin-right: 0.5em; }
+.fips-tagline { color: var(--dim); font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.fips-clock { color: var(--text); font-size: 0.95rem; letter-spacing: 0.08em; text-align: right; }
+.fips-clock .live { color: var(--green); margin-right: 0.6em; }
+
+/* ---- function-key navigation ---------------------------------------
+   The F-keys are real Streamlit page links inside st.container(key="fkeys"),
+   so navigation keeps working even if every script fails. */
+.st-key-fkeys { gap: 0.35rem; margin-bottom: 0.4rem; }
+.st-key-fkeys [data-testid="stPageLink"] a {
+  display: block; width: 100%;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 0;
+  padding: 0.35rem 0.6rem; text-decoration: none;
+}
+.st-key-fkeys [data-testid="stPageLink"] a p {
+  font-family: var(--mono); font-size: 0.95rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
+}
+.st-key-fkeys [data-testid="stPageLink"] a:hover { border-color: var(--amber); }
+.st-key-fkeys [data-testid="stPageLink"] a:hover p { color: var(--amber); }
+
+/* ---- panels --------------------------------------------------------
+   Any st.container(border=True) becomes a dense terminal panel. */
+[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stVerticalBlock"][class*="st-key-panel"] {
+  background: var(--panel); border-color: var(--border) !important; border-radius: 0 !important;
+}
+.fips-panel-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; margin-bottom: 0.5rem;
+}
+.fips-panel-title { color: var(--amber); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.fips-panel-note { color: var(--dim); font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.fips-dim { color: var(--dim); }
+.fips-amber { color: var(--amber); }
+.fips-green { color: var(--green); }
+.fips-red { color: var(--red); }
+.fips-cyan { color: var(--cyan); }
+
+/* ---- inputs: "> " prompt and an amber caret ------------------------ */
+[data-testid="stTextInput"] [data-baseweb="input"] { border-radius: 0; }
+[data-testid="stTextInput"] [data-baseweb="input"]::before {
+  content: ">"; color: var(--amber); font-weight: 700; padding-left: 0.6rem; align-self: center;
+}
+input { caret-color: var(--amber); font-family: var(--mono) !important; }
+
+/* ---- buttons -------------------------------------------------------- */
+.stButton button, .stDownloadButton button {
+  border-radius: 0; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ---- tables --------------------------------------------------------- */
+[data-testid="stDataFrame"], [data-testid="stTable"] { font-family: var(--mono); }
+
+/* ---- bottom status bar ---------------------------------------------- */
+.fips-statusbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; align-items: center;
+  background: var(--panel); border-top: 1px solid var(--border);
+  padding: 0.35rem 1rem; font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--dim);
+}
+.fips-statusbar b { color: var(--text); font-weight: 600; }
+.fips-statusbar .ok { color: var(--green); }
+.fips-statusbar .warn { color: var(--amber); }
+
+/* ---- motion: blinking cursor block, off for reduced-motion visitors --- */
+@keyframes fips-blink { 50% { opacity: 0; } }
+.fips-brand .cursor-block { animation: fips-blink 1.1s step-end infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

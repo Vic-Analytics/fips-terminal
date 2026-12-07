@@ -1,0 +1,22 @@
+# Never in the public repo (course rules)
+data_raw/
+notes/
+.venv/
+venv/
+
+# Secrets, if any are ever added
+.env
+.streamlit/secrets.toml
+
+# Too large for GitHub (the HMDA loan file is 103.9 MB) and not used by the website
+data_clean/hmda_*
+
+# Coursework spreadsheets and the Stage 3 Excel check (local only)
+output/*.xlsx
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.claude/
+.DS_Store
+Thumbs.db

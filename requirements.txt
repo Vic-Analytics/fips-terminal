@@ -1,0 +1,8 @@
+# Every package the website and the data scripts import, pinned to the tested versions.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.2.0
+# used only by the data-prep scripts in scripts/
+openpyxl==3.1.5
+pyshp==3.1.11
