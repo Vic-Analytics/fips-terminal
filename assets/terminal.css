@@ -231,3 +231,104 @@ table.fips-cmp tr.total td { border-top: 2px solid var(--border); font-size: 1.1
 .fips-prose a { color: var(--cyan); }
 .fips-formula { background: var(--bg); border-left: 2px solid var(--amber); padding: 0.6rem 0.9rem;
   margin: 0.4rem 0 0.6rem; font-size: 1rem; line-height: 1.7; white-space: pre-wrap; color: var(--text); }
+
+/* =====================================================================
+   STAGE 10: MOTION, SOUND AND POLISH
+   Every animation below is CSS, so it runs without the JavaScript helper,
+   and the reduced-motion block at the end stops all of it.
+   ===================================================================== */
+
+/* ---- ticker tape (lib/motion.py ticker) ---- */
+.fips-ticker { display: flex; align-items: stretch; background: var(--panel); border: 1px solid var(--border);
+  margin-bottom: 0.5rem; font-size: 0.9rem; letter-spacing: 0.06em; overflow: hidden; }
+.fips-ticker-label { flex: none; background: var(--amber); color: #0A0A0A; font-weight: 700;
+  padding: 0.3rem 0.7rem; white-space: nowrap; }
+.fips-ticker-window { flex: 1; overflow: hidden; }
+.fips-ticker-track { display: flex; width: max-content; animation: fips-ticker 70s linear infinite; }
+.fips-ticker:hover .fips-ticker-track { animation-play-state: paused; }
+.fips-ticker-run { display: flex; }
+.fips-ticker .tk { padding: 0.3rem 1.1rem; white-space: nowrap; color: var(--text);
+  border-right: 1px solid var(--border); }
+.fips-ticker .tk b { color: var(--amber); }
+.fips-ticker .fit { color: var(--text); font-weight: 600; }
+.fips-ticker .up, .fips-boot .up { color: var(--green); }
+.fips-ticker .down, .fips-boot .down { color: var(--red); }
+.fips-ticker .same, .fips-boot .same { color: var(--dim); }
+@keyframes fips-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---- RUN ANALYSIS: boot log, then #5 down to #1 (lib/motion.py analysis_panel) ---- */
+.fips-boot { position: relative; }
+.fips-boot-log { font-size: 0.9rem; color: var(--green); letter-spacing: 0.05em; margin-bottom: 0.6rem; }
+.fips-boot.static .fips-boot-log { display: none; }        /* the log only shows while it runs */
+.fips-boot-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; }
+.fips-boot-card { background: var(--bg); border: 1px solid var(--border); border-top: 2px solid var(--dim);
+  padding: 0.6rem 0.7rem; min-width: 0; }
+.fips-boot-card.is-first { border-top-color: var(--amber); }
+.fips-boot-rank { color: var(--amber); font-weight: 700; letter-spacing: 0.08em; }
+.fips-boot-name { color: var(--text); font-weight: 600; margin: 0.15rem 0; overflow-wrap: anywhere; }
+.fips-boot-fit { color: var(--amber); font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.fips-boot-card.is-first .fips-boot-fit { font-size: 2.3rem; }
+.fips-boot.booting .ln, .fips-boot.booting .fips-boot-card {
+  animation: fips-boot-in 0.35s ease-out both; animation-delay: var(--d); }
+.fips-boot.booting .fips-boot-card.is-first { animation-name: fips-boot-first; animation-duration: 0.5s; }
+/* With the JS helper running, hold the reveal until the panel is on screen (terminal.js adds .in-view). */
+html.fips-js .fips-boot.booting:not(.in-view) .ln,
+html.fips-js .fips-boot.booting:not(.in-view) .fips-boot-card,
+html.fips-js .fips-boot.booting:not(.in-view) .fips-skip { animation-play-state: paused; }
+@keyframes fips-boot-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fips-boot-first {
+  0% { opacity: 0; transform: scale(0.96); } 60% { opacity: 1; box-shadow: 0 0 0 2px var(--amber); }
+  100% { opacity: 1; transform: none; box-shadow: none; } }
+
+/* SKIP ANIMATION: shown only while the reveal runs and only if the JS helper is running
+   (html.fips-js), because the JS is what makes it work. It hides itself after 3.4 s. */
+.fips-skip { display: none; }
+html.fips-js .fips-boot.booting .fips-skip {
+  display: block; position: absolute; right: 0; top: 0; z-index: 2; background: var(--panel);
+  color: var(--amber); border: 1px solid var(--amber); font: inherit; font-size: 0.85rem;
+  letter-spacing: 0.08em; padding: 0.2rem 0.6rem; cursor: pointer;
+  animation: fips-hide 0s linear 3.4s forwards; }
+@keyframes fips-hide { to { visibility: hidden; } }
+
+/* ---- SOUND ON / OFF in the top bar (works only with the JS helper, so hidden without it) ---- */
+.fips-sound { display: none; }
+html.fips-js .fips-sound { display: inline-block; background: transparent; color: var(--dim);
+  border: 1px solid var(--border); font: inherit; font-size: 0.85rem; letter-spacing: 0.08em;
+  padding: 0.1rem 0.5rem; margin-right: 0.8rem; cursor: pointer; }
+html.fips-js .fips-sound[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); }
+
+/* ---- polish ---- */
+/* Keep the status bar's text clear of Streamlit Cloud's "Manage app" button (owner only). */
+.fips-statusbar { padding-right: 10rem; }
+
+@media (max-width: 900px) {
+  .fips-boot-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fips-boot-card.is-first { grid-column: 1 / -1; }          /* #1 gets a full row */
+}
+@media (max-width: 640px) {
+  /* Streamlit stacks the input columns here: drop the header row and draw a line between factors. */
+  .st-key-frow_head { display: none; }
+  [class*="st-key-frow_"] { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+}
+@media (max-width: 700px) {
+  /* The status bar sits at the end of the page instead of covering a fifth of a phone screen. */
+  .fips-statusbar { position: static; margin-top: 1rem; }
+  .stMainBlockContainer, .block-container { padding-bottom: 3.5rem !important; }
+  /* Charts keep a readable width on phones and scroll sideways instead of squeezing. */
+  /* Streamlit sizes a chart from the box around it, so that box gets the minimum width and the
+     panel scrolls sideways. */
+  [class*="st-key-panel_chart"] [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]) {
+    min-width: 640px; }
+  [class*="st-key-panel_chart"] { overflow-x: auto; }
+  .fips-ticker-label { display: none; }
+  html.fips-js .fips-boot.booting .fips-skip { position: static; margin-bottom: 0.5rem; }  /* above the log */
+  .fips-statusbar { padding-right: 1rem; }
+}
+
+/* ---- reduced motion: everything stands still ---- */
+@media (prefers-reduced-motion: reduce) {
+  .fips-ticker-window { overflow-x: auto; }                  /* scroll the tape by hand instead */
+  .fips-ticker-run[aria-hidden="true"] { display: none; }
+  .fips-boot.booting .fips-boot-log { display: none; }
+  html.fips-js .fips-boot.booting .fips-skip { display: none; }
+}

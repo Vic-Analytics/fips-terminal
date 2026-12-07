@@ -1,7 +1,7 @@
 """FIPS TERMINAL: the entry point. Run with:  streamlit run app.py
 
 This file only builds the frame every page shares:
-  top bar (name + clock) -> F-key navigation -> the page itself -> status bar.
+  top bar (name + clock + sound) -> F-key navigation -> ticker tape -> the page -> status bar.
 The pages live in views/, the factor config in lib/factors.py, the fit-score
 engine in lib/scoring.py, and all styling in assets/terminal.css.
 """
@@ -16,7 +16,8 @@ import streamlit as st
 for _name in [m for m in sys.modules if m == "lib" or m.startswith("lib.")]:
     del sys.modules[_name]
 
-from lib import state, ui  # noqa: E402  (must come after the cleanup above)
+from lib import motion, state, ui  # noqa: E402  (must come after the cleanup above)
+from lib.scoring import score_counties  # noqa: E402
 
 st.set_page_config(page_title=ui.SITE_NAME, page_icon="▮", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -36,6 +37,10 @@ state.init_state()          # the visitor's points: from a share link, or BALANC
 ui.load_theme()
 ui.top_bar()
 ui.fkey_nav(PAGES, current)
+# Ticker tape: the top 20 under the visitor's current weights, with places moved vs equal weights.
+_, _scored, _, _ = ui.get_data()
+_points, _temp, _, _ = state.current()
+motion.ticker(score_counties(_scored, _points, _temp)[0], _scored, _temp)
 if current.url_path != PAGES[0].url_path:      # F1 RANK has the full input panel instead
     ui.weights_strip(*state.current())
 current.run()

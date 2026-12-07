@@ -69,7 +69,7 @@ def _card_html(card, side, n):
     metro = card["metro"] if isinstance(card["metro"], str) else "Not in a metro or micro area"
     if card["ranked"]:
         score = (f'<div class="fips-label">FIT SCORE (0-100), YOUR WEIGHTS</div>'
-                 f'<div class="fips-cmp-fit" data-countup="{card["fit"]:.1f}">{card["fit"]:.1f}</div>'
+                 f'<div class="fips-cmp-fit" data-countup="{card["fit"]:.1f}" data-countup-key="cmp-{side}">{card["fit"]:.1f}</div>'
                  f'<div class="fips-dim">RANK <b>{card["rank"]:,}</b> OF {n:,}</div>')
     else:
         score = (f'<div class="fips-label">FIT SCORE</div><div class="fips-cmp-fit">—</div>'

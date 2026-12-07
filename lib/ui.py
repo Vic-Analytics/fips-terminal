@@ -44,7 +44,8 @@ def load_theme():
 
 
 def top_bar():
-    """Site name on the left, live clock on the right (server time until the JS clock starts)."""
+    """Site name on the left; sound toggle and live clock on the right (server time until the JS
+    clock starts). The sound button only appears when the JavaScript helper is running."""
     now = datetime.now(timezone.utc).strftime("%d %b %Y  %H:%M:%S UTC").upper()
     st.html(f"""
     <div class="fips-topbar">
@@ -52,7 +53,10 @@ def top_bar():
         <div class="fips-brand"><span class="cursor-block"></span>{SITE_NAME}</div>
         <div class="fips-tagline">{escape(TAGLINE)}</div>
       </div>
-      <div class="fips-clock"><span class="live">● LIVE</span><span id="fips-clock-time">{now}</span></div>
+      <div class="fips-clock">
+        <button type="button" class="fips-sound" data-fips-sound aria-pressed="false"
+          title="Sound effects: short blips and a chime when the analysis runs. Off by default.">SOUND: OFF</button>
+        <span class="live">● LIVE</span><span id="fips-clock-time">{now}</span></div>
     </div>""")
 
 
@@ -77,8 +81,9 @@ def status_bar():
     st.html(f"""
     <div class="fips-statusbar">
       <span>DATA AS OF: <b>{asof}</b></span>
-      <span>COUNTIES SCORED: <b class="ok">{len(scored):,}</b></span>
-      <span>EXCLUDED FOR BLANK VALUES: <b class="warn">{len(excluded):,}</b> of {len(df):,}</span>
+      <span>COUNTIES SCORED: <b class="ok" data-countup="{len(scored)}" data-countup-key="scored">{len(scored):,}</b></span>
+      <span>EXCLUDED FOR BLANK VALUES: <b class="warn" data-countup="{len(excluded)}"
+        data-countup-key="excluded">{len(excluded):,}</b> of {len(df):,}</span>
     </div>""")
 
 

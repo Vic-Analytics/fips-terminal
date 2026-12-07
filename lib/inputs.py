@@ -75,14 +75,18 @@ def _factor_rows(points, weights, used_equal):
     """One row per factor: name + tooltip, points box, description, weight."""
     pct = display_percents(weights)
     total = sum(points.values())
-    head = st.columns([2.3, 1.4, 4.3, 2.4], vertical_alignment="bottom")
-    for col, text in zip(head, ["FACTOR", "POINTS", "WHAT IT MEASURES", "WEIGHT %"]):
-        col.html(f'<div class="fips-colhead">{text}</div>')
+    # Each row sits in its own keyed container so the CSS can separate the factors on phones,
+    # where Streamlit stacks the four columns (and hides the header row, which no longer fits).
+    with st.container(key="frow_head"):
+        head = st.columns([2.3, 1.4, 4.3, 2.4], vertical_alignment="bottom")
+        for col, text in zip(head, ["FACTOR", "POINTS", "WHAT IT MEASURES", "WEIGHT %"]):
+            col.html(f'<div class="fips-colhead">{text}</div>')
 
     for f in FACTORS:
         k = f["key"]
         arrow, words = DIRECTION_TAG[f["direction"]]
-        c1, c2, c3, c4 = st.columns([2.3, 1.4, 4.3, 2.4], vertical_alignment="center")
+        c1, c2, c3, c4 = st.container(key=f"frow_{k}").columns([2.3, 1.4, 4.3, 2.4],
+                                                              vertical_alignment="center")
         with c1:
             st.markdown(f"**{f['label']}** {arrow}", help=f["tooltip"])
         with c2:
