@@ -136,11 +136,11 @@ def _fit_winner(a, b):
             else f'<span class="fips-cyan">{escape(b["name"])} ▶</span>')
 
 
-def compare_panel(df, table, excluded, weights, temp):
-    """Pickers, the same-county check, the two cards and the side-by-side table.
-    Returns (card A, card B) or None when the same county is picked twice."""
+def pickers(df, excluded):
+    """The two county pickers and the SWAP button. F2 COMPARE and F3 CHARTS both use them,
+    so the same two counties show on both pages. Returns (GEOID A, GEOID B), or None after
+    showing a warning when the same county is picked twice."""
     _init(df)
-    n = len(table)
     labels = dict(zip(df["GEOID"], df["name"]))
     unranked = set(excluded["GEOID"])
     options = sorted(df["GEOID"], key=lambda g: labels[g])
@@ -148,20 +148,31 @@ def compare_panel(df, table, excluded, weights, temp):
     def label(g):
         return labels[g] + ("  · NOT RANKED" if g in unranked else "")
 
-    with st.container(border=True, key="panel_compare_pick"):
-        panel_head("PICK TWO COUNTIES", "TYPE TO SEARCH · ANY OF THE 3,222 COUNTIES")
-        c1, c2, c3 = st.columns([5, 1, 5], vertical_alignment="bottom")
-        c1.selectbox("COUNTY A (AMBER)", options, format_func=label, key="w_cmp_a",
-                     on_change=_on_pick, args=("cmp_a",))
-        c2.button("⇄ SWAP", on_click=_swap, help="Swap county A and county B.", width="stretch")
-        c3.selectbox("COUNTY B (CYAN)", options, format_func=label, key="w_cmp_b",
-                     on_change=_on_pick, args=("cmp_b",))
+    c1, c2, c3 = st.columns([5, 1, 5], vertical_alignment="bottom")
+    c1.selectbox("COUNTY A (AMBER)", options, format_func=label, key="w_cmp_a",
+                 on_change=_on_pick, args=("cmp_a",))
+    c2.button("⇄ SWAP", on_click=_swap, help="Swap county A and county B.", width="stretch")
+    c3.selectbox("COUNTY B (CYAN)", options, format_func=label, key="w_cmp_b",
+                 on_change=_on_pick, args=("cmp_b",))
 
     ga, gb = st.session_state["cmp_a"], st.session_state["cmp_b"]
     if ga == gb:
         st.html(f'<div class="fips-alert is-amber">SAME COUNTY PICKED TWICE: {escape(labels[ga])} is both '
                 f'A and B. Pick a different county B to see a comparison.</div>')
         return None
+    return ga, gb
+
+
+def compare_panel(df, table, excluded, weights, temp):
+    """Pickers, the same-county check, the two cards and the side-by-side table.
+    Returns (card A, card B) or None when the same county is picked twice."""
+    n = len(table)
+    with st.container(border=True, key="panel_compare_pick"):
+        panel_head("PICK TWO COUNTIES", "TYPE TO SEARCH · ANY OF THE 3,222 COUNTIES")
+        picked = pickers(df, excluded)
+    if picked is None:
+        return None
+    ga, gb = picked
 
     a = county_card(ga, df, table, excluded)
     b = county_card(gb, df, table, excluded)
