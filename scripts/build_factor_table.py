@@ -172,6 +172,32 @@ t = left_join(t, n_, ["temp_f_2015_2024"], "CLIMATE <- noaa_temp_2015_2024.csv (
 t = left_join(t, read_clean("county_table_cbsa.csv", ["cbsa_title"]), ["cbsa_title"],
               "metro name <- county_table_cbsa.csv (display only)")
 
+# ---- context column for search (full state name, e.g. "Arkansas") ------------------------
+# Many counties share one state, so this is a many-to-one join on the 2-digit state code.
+# The state side has one row per code; the spine side repeats codes, which is expected.
+print("\n== JOIN state name <- co-est2024-alldata.csv (SUMLEV 040), display and search only")
+st_names = p[p.SUMLEV == "040"][["STATE", "STNAME"]].rename(columns={"STNAME": "state_name"})
+print(f"   filter population file to state rows: rows before {len(p):,}, after {len(st_names)}")
+t["STATE"] = t.GEOID.str[:2]
+print(f"   key: spine STATE (text, len 2, {t.STATE.nunique()} distinct, repeats by design) | "
+      f"other STATE (text, len 2, unique {st_names.STATE.is_unique})")
+assert st_names.STATE.is_unique
+print(f"   expected rows out: {len(t):,}")
+m = t.merge(st_names, on="STATE", how="left", indicator=True)
+assert len(m) == len(t)
+hit = m._merge == "both"
+other_un = st_names[~st_names.STATE.isin(t.STATE)]
+print(f"   rows in {len(t):,} / {len(st_names)} | out {len(m):,} | matched {int(hit.sum()):,} | "
+      f"spine unmatched {int((~hit).sum())} {m[~hit].USPS.unique().tolist()[:3]} | "
+      f"other unmatched {len(other_un)} {other_un.STNAME.tolist()[:3] if 'STNAME' in other_un else other_un.state_name.tolist()[:3]}")
+print(f"   Benton County, AR: {m.loc[m.GEOID == BENTON, 'state_name'].iloc[0]}")
+combine.append(f"- **state name <- co-est2024-alldata.csv (state rows)**: key 2-digit state code (text) on both "
+               f"sides, many-to-one left join (states unique). Rows in {len(t):,} / {len(st_names)}, out {len(m):,}, "
+               f"matched {int(hit.sum()):,}, spine unmatched {int((~hit).sum())} "
+               f"({m[~hit].USPS.unique().tolist()[:3]}), other unmatched {len(other_un)}.")
+t = m.drop(columns=["_merge", "STATE"])
+report("after join", t)
+
 # ---- blank-value check: a county is scored only if all 7 factors have a value -----------
 FACTORS = {"RENT": "rent_2026_09", "JOB MARKET": "unemp_rate_2023", "JOB GROWTH": "job_growth_pct",
            "MOMENTUM": "dom_mig_per_1k", "DISASTER RISK": "fema_disasters",
@@ -190,7 +216,7 @@ print(f"   excluded counties missing ONLY rent: {int((only & blank.rent_2026_09[
 # ---- save -------------------------------------------------------------------------------
 t = t.rename(columns={"NAME": "county", "USPS": "state", "POPESTIMATE2024": "population_2024"})
 t.to_csv(CLEAN / "county_factors.csv", index=False)
-app = t[["GEOID", "county", "state", "cbsa_title", "population_2024"] + list(FACTORS.values()) +
+app = t[["GEOID", "county", "state", "state_name", "cbsa_title", "population_2024"] + list(FACTORS.values()) +
         ["Employed_2018", "Employed_2023", "DOMESTICMIG2024", "finance_est"]].copy()
 for col, d in {"rent_2026_09": 2, "unemp_rate_2023": 1, "job_growth_pct": 3, "dom_mig_per_1k": 3,
                "finance_per_10k": 3, "temp_f_2015_2024": 2}.items():

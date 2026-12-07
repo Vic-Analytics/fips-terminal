@@ -41,7 +41,7 @@ at = run({k: "0" for k in KEYS} | {"temp": "60"})
 s = screen(at)
 check("no errors", not at.exception)
 check("warning: NO POINTS ALLOCATED, equal weights 14.3% each", "NO POINTS ALLOCATED" in s and "14.3% each" in s)
-check("ranking preview says EQUAL WEIGHTS", "EQUAL WEIGHTS" in s)
+check("ranking still shows 10 counties", len(at.dataframe[0].value) == 10)
 check("weight column adds to 100.0%", "100.0%" in s)
 
 print("2. A bad link (points add to 130)")

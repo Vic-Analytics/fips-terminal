@@ -12,6 +12,8 @@ Fields of each factor
   tooltip      longer hover text: what is measured and why it matters
   unit         unit shown next to every value
   fmt          how one value is printed (Python format string)
+  tfmt         the same, for the ranking table (printf style, used by st.dataframe)
+  short_unit   unit for narrow table headers
   direction    "higher" = more is better, "lower" = less is better,
                "closer" = nearer to the visitor's preference is better
   source       who publishes the data (named on the methodology page)
@@ -30,6 +32,8 @@ FACTORS = [
                    "September 2026. Lower is better, so this factor is inverted.",
         "unit": "$/month",
         "fmt": "${:,.0f}/mo",
+        "tfmt": "$%,d/mo",
+        "short_unit": "$/MO",
         "direction": "lower",
         "source": "Zillow Observed Rent Index (ZORI), county level",
         "date": "September 2026",
@@ -45,6 +49,8 @@ FACTORS = [
                    "average. Lower is better, so this factor is inverted.",
         "unit": "%",
         "fmt": "{:.1f}%",
+        "tfmt": "%.1f%%",
+        "short_unit": "%",
         "direction": "lower",
         "source": "USDA Economic Research Service, county unemployment data (from BLS LAUS)",
         "date": "2023 annual average",
@@ -60,6 +66,8 @@ FACTORS = [
                    "Higher is better.",
         "unit": "% change, 2018-2023",
         "fmt": "{:+.1f}%",
+        "tfmt": "%+.1f%%",
+        "short_unit": "% CHG 18-23",
         "direction": "higher",
         "source": "USDA Economic Research Service, county employment data (from BLS LAUS)",
         "date": "2018 and 2023 annual averages",
@@ -75,6 +83,8 @@ FACTORS = [
                    "moving out) per 1,000 residents, July 2023 to June 2024. Higher is better.",
         "unit": "net movers per 1,000 residents",
         "fmt": "{:+.1f} per 1k",
+        "tfmt": "%+.1f /1k",
+        "short_unit": "PER 1K",
         "direction": "higher",
         "source": "U.S. Census Bureau, county population estimates, Vintage 2024",
         "date": "July 2023 - June 2024",
@@ -91,6 +101,8 @@ FACTORS = [
                    "factor is inverted.",
         "unit": "declarations, 2015-2026",
         "fmt": "{:.0f} declared",
+        "tfmt": "%d",
+        "short_unit": "COUNT",
         "direction": "lower",
         "source": "FEMA OpenFEMA, Disaster Declarations Summaries",
         "date": "January 2015 - October 2026",
@@ -107,6 +119,8 @@ FACTORS = [
                    "Higher is better.",
         "unit": "businesses per 10,000 residents",
         "fmt": "{:.1f} per 10k",
+        "tfmt": "%.1f /10k",
+        "short_unit": "PER 10K",
         "direction": "higher",
         "source": "U.S. Census Bureau, County Business Patterns (NAICS 52)",
         "date": "2023",
@@ -122,6 +136,8 @@ FACTORS = [
                    "scores best when its average is closest to your preferred temperature.",
         "unit": "deg F, 2015-2024 average",
         "fmt": "{:.1f}°F",
+        "tfmt": "%.1f°F",
+        "short_unit": "°F",
         "direction": "closer",
         "source": "NOAA National Centers for Environmental Information, nClimDiv county data",
         "date": "2015-2024 (file of November 5, 2026)",
