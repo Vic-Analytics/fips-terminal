@@ -161,6 +161,34 @@ input { caret-color: var(--amber); font-family: var(--mono) !important; }
 .fips-legend b.fips-red { color: var(--red); }
 .fips-legend b.fips-amber { color: var(--amber); }
 
+/* ---- comparison: county A amber, county B cyan ----------------------- */
+.fips-cmp-cards { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.fips-cmp-card { flex: 1 1 18rem; border: 1px solid var(--border); background: var(--bg); padding: 0.5rem 0.8rem; }
+.fips-cmp-card.side-a { border-top: 3px solid var(--amber); }
+.fips-cmp-card.side-b { border-top: 3px solid var(--cyan); }
+.fips-cmp-tag { font-size: 0.875rem; letter-spacing: 0.12em; font-weight: 700; }
+.side-a .fips-cmp-tag, .side-a .fips-cmp-fit { color: var(--amber); }
+.side-b .fips-cmp-tag, .side-b .fips-cmp-fit { color: var(--cyan); }
+.fips-cmp-name { font-size: 1.2rem; font-weight: 700; margin: 0.1rem 0; }
+.fips-cmp-fit { font-size: 2rem; font-weight: 700; line-height: 1.15; }
+.fips-cmp-wrap { overflow-x: auto; }
+table.fips-cmp { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+table.fips-cmp th {
+  position: sticky; top: 0; background: var(--panel); color: var(--amber); text-align: left;
+  font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border); padding: 0.35rem 0.5rem; white-space: nowrap;
+}
+table.fips-cmp th.th-a { color: var(--amber); }
+table.fips-cmp th.th-b { color: var(--cyan); }
+table.fips-cmp td { border-bottom: 1px solid var(--border); padding: 0.4rem 0.5rem; vertical-align: top; }
+table.fips-cmp .num { text-align: right; white-space: nowrap; }
+table.fips-cmp td.win-a { color: var(--amber); font-weight: 700; }
+table.fips-cmp td.win-b { color: var(--cyan); font-weight: 700; }
+table.fips-cmp tr.total td { border-top: 2px solid var(--border); font-size: 1.1rem; font-weight: 700; }
+.fips-bar.bar-a span { background: var(--amber); }
+.fips-bar.bar-b span { background: var(--cyan); }
+.fips-cmp-summary { margin-top: 0.6rem; font-size: 0.95rem; }
+
 /* compact weights strip shown on pages without the input panel */
 .fips-strip {
   border: 1px solid var(--border); background: var(--panel); padding: 0.35rem 0.8rem;

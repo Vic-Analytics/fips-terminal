@@ -1,8 +1,9 @@
-"""F2 COMPARE. Stage 4 placeholder; Stage 7 builds the side-by-side comparison."""
-import streamlit as st
+"""F2 COMPARE: two counties side by side under the visitor's current weights (part 3)."""
+from lib import state, ui
+from lib.compare import compare_panel
+from lib.scoring import score_counties
 
-from lib import ui
-
-with st.container(border=True):
-    ui.panel_head("COMPARE TWO COUNTIES", "ARRIVES IN STAGE 7")
-    st.markdown("Pick two counties and see every factor side by side, with the winner on each.")
+df, scored, excluded, blank_counts = ui.get_data()
+points, temp, weights, used_equal = state.current()
+table, _, _ = score_counties(scored, points, temp)
+compare_panel(df, table, excluded, weights, temp)
