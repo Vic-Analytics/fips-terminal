@@ -39,6 +39,24 @@ def weights_from_points(points):
     return {k: pts[k] / total for k in KEYS}, False
 
 
+def display_percents(weights, decimals=1):
+    """Weights as percentages rounded for display so the column adds to exactly 100.
+
+    Rounding each weight on its own can make the column add to 99.9 (three factors at
+    1/3 each). Instead every weight is rounded down, and the leftover tenths go to the
+    weights that lost the most in rounding ("largest remainder"). The fit score itself
+    always uses the exact weights, never these rounded numbers.
+    """
+    unit = 10 ** decimals
+    total = 100 * unit
+    raw = {k: w * total for k, w in weights.items()}
+    floor = {k: int(v) for k, v in raw.items()}
+    leftover = total - sum(floor.values())
+    for k in sorted(raw, key=lambda k: raw[k] - floor[k], reverse=True)[:leftover]:
+        floor[k] += 1
+    return {k: v / unit for k, v in floor.items()}
+
+
 def goodness(values, direction, preference=None):
     """Turn raw values into a number where bigger is always better (step 2)."""
     if direction == "higher":

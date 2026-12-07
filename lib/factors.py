@@ -136,9 +136,38 @@ CLIMATE_PREF = {"default": 60, "min": 40, "max": 80, "step": 1, "unit": "°F"}
 # The visitor allocates this many points across the factors.
 POINT_BUDGET = 100
 
+# Preset allocations, named after the factors they favor. Each adds up to exactly 100.
+# "temp" (optional) also sets the preferred temperature; other presets leave it alone.
+PRESETS = {
+    "BALANCED": {"note": "Every factor counts about the same (100 does not split evenly by 7).",
+                 "points": {"rent": 15, "jobmkt": 15, "jobgrowth": 14, "momentum": 14,
+                            "disaster": 14, "finance": 14, "climate": 14}},
+    "SAVER": {"note": "Low rent first, then a steady job market.",
+              "points": {"rent": 50, "jobmkt": 15, "jobgrowth": 5, "momentum": 5,
+                         "disaster": 10, "finance": 10, "climate": 5}},
+    "CAREER LAUNCH": {"note": "Finance employers, low unemployment and job growth.",
+                      "points": {"rent": 10, "jobmkt": 20, "jobgrowth": 25, "momentum": 10,
+                                 "disaster": 0, "finance": 35, "climate": 0}},
+    "SUNSEEKER": {"note": "Warm weather (prefers 72°F), fewer disasters, fair rent.",
+                  "points": {"rent": 15, "jobmkt": 10, "jobgrowth": 5, "momentum": 5,
+                             "disaster": 15, "finance": 5, "climate": 45}, "temp": 72},
+    "SAFE HARBOR": {"note": "Fewest federal disaster declarations and a stable job market.",
+                    "points": {"rent": 15, "jobmkt": 20, "jobgrowth": 5, "momentum": 0,
+                               "disaster": 40, "finance": 10, "climate": 10}},
+    "BOOMTOWN": {"note": "Where people and jobs are growing fastest.",
+                 "points": {"rent": 10, "jobmkt": 10, "jobgrowth": 35, "momentum": 35,
+                            "disaster": 0, "finance": 10, "climate": 0}},
+}
+DEFAULT_PRESET = "BALANCED"       # what a new visitor sees, and what RESET returns to
+
 # Quick lookups, so code can write BY_KEY["rent"]["label"].
 BY_KEY = {f["key"]: f for f in FACTORS}
 KEYS = [f["key"] for f in FACTORS]
+
+# Safety check when the app starts: every preset names every factor and adds to the budget.
+for _name, _p in PRESETS.items():
+    assert set(_p["points"]) == set(KEYS), f"preset {_name} must list every factor"
+    assert sum(_p["points"].values()) == POINT_BUDGET, f"preset {_name} must add to {POINT_BUDGET}"
 
 
 def fmt_value(key, value):

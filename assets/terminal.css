@@ -108,6 +108,47 @@ input { caret-color: var(--amber); font-family: var(--mono) !important; }
 /* ---- tables --------------------------------------------------------- */
 [data-testid="stDataFrame"], [data-testid="stTable"] { font-family: var(--mono); }
 
+/* ---- 100-point budget panel ---------------------------------------- */
+.fips-budget { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.fips-budget-cell {
+  flex: 1 1 10rem; border: 1px solid var(--border); background: var(--bg); padding: 0.4rem 0.7rem;
+}
+.fips-label { color: var(--dim); font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.fips-budget-big { color: var(--amber); font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.fips-budget-mid { color: var(--text); font-size: 1.25rem; font-weight: 600; line-height: 1.6; }
+.fips-budget-cell.is-over { border-color: var(--red); }
+.fips-budget-cell.is-over .fips-budget-big { color: var(--red); }
+
+/* one-line alerts: red = over budget / bad link, amber = equal weights, green = link loaded */
+.fips-alert { border: 1px solid; padding: 0.4rem 0.7rem; margin-bottom: 0.5rem; font-size: 0.95rem; }
+.fips-alert.is-red { border-color: var(--red); color: var(--red); }
+.fips-alert.is-amber { border-color: var(--amber); color: var(--amber); }
+.fips-alert.is-green { border-color: var(--green); color: var(--green); }
+
+/* preset / reset / share buttons sit in one wrapping row */
+.st-key-presets { gap: 0.35rem; margin-bottom: 0.4rem; }
+.st-key-presets button { padding: 0.2rem 0.7rem; min-height: 2.1rem; }
+
+/* factor rows */
+.fips-colhead {
+  color: var(--amber); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem;
+}
+.fips-desc { font-size: 0.95rem; line-height: 1.45; }
+.fips-small { font-size: 0.875rem; }
+.fips-weight { text-align: right; }
+.fips-weight-num { color: var(--amber); font-weight: 700; font-size: 1.1rem; }
+.fips-bar { height: 6px; background: var(--border); margin: 0.2rem 0; }
+.fips-bar span { display: block; height: 100%; background: var(--amber); }
+
+/* compact weights strip shown on pages without the input panel */
+.fips-strip {
+  border: 1px solid var(--border); background: var(--panel); padding: 0.35rem 0.8rem;
+  margin-bottom: 0.5rem; font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--dim);
+}
+.fips-strip b { color: var(--amber); font-weight: 600; }
+
 /* ---- bottom status bar ---------------------------------------------- */
 .fips-statusbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;

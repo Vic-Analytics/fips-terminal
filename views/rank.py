@@ -1,22 +1,19 @@
-"""F1 RANK. Stage 4 skeleton: proves the data and the fit-score engine load on the server.
-Stage 5 adds the 100-point input panel; Stage 6 replaces the preview with the full ranking table.
+"""F1 RANK: the 100-point input panel, then a preview of the ranking.
+Stage 6 replaces the preview with the full ranking table (search, top 10/25/50, sorting).
 """
 import streamlit as st
 
 from lib import ui
-from lib.factors import CLIMATE_PREF
+from lib.inputs import input_panel
 from lib.scoring import score_counties
 
 df, scored, excluded, blank_counts = ui.get_data()
+points, temp, weights, used_equal = input_panel()
 
 with st.container(border=True):
-    ui.panel_head("ALLOCATE 100 POINTS", "INPUT PANEL ARRIVES IN STAGE 5")
-    st.markdown("Until the input panel is built, every factor carries the same weight.")
-
-with st.container(border=True):
-    ui.panel_head("TOP 10 COUNTIES · EQUAL WEIGHTS",
-                  f"PREVIEW · CLIMATE PREFERENCE {CLIMATE_PREF['default']}°F")
-    table, weights, _ = score_counties(scored, {}, CLIMATE_PREF["default"])
+    basis = "EQUAL WEIGHTS" if used_equal else "YOUR WEIGHTS"
+    ui.panel_head(f"TOP 10 COUNTIES · {basis}", f"PREVIEW · CLIMATE PREFERENCE {temp}°F")
+    table, _, _ = score_counties(scored, points, temp)
     st.dataframe(
         table.head(10)[["rank", "name", "fit"]],
         hide_index=True, width="content",

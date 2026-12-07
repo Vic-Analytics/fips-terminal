@@ -7,7 +7,7 @@ engine in lib/scoring.py, and all styling in assets/terminal.css.
 """
 import streamlit as st
 
-from lib import ui
+from lib import state, ui
 
 st.set_page_config(page_title=ui.SITE_NAME, page_icon="▮", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -22,8 +22,12 @@ PAGES = [
 ]
 current = st.navigation(PAGES, position="hidden")
 
+state.init_state()          # the visitor's points: from a share link, or BALANCED
+
 ui.load_theme()
 ui.top_bar()
 ui.fkey_nav(PAGES, current)
+if current.url_path != PAGES[0].url_path:      # F1 RANK has the full input panel instead
+    ui.weights_strip(*state.current())
 current.run()
 ui.status_bar()

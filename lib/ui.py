@@ -75,6 +75,16 @@ def status_bar():
     </div>""")
 
 
+def weights_strip(points, temp, weights, used_equal):
+    """One line with the visitor's current weights, for pages without the input panel."""
+    from lib.scoring import display_percents
+    pct = display_percents(weights)
+    parts = " · ".join(f"{f['label']} <b>{pct[f['key']]:.1f}%</b>" for f in FACTORS)
+    lead = ("NO POINTS ALLOCATED, EQUAL WEIGHTS:" if used_equal else "YOUR WEIGHTS:")
+    st.html(f'<div class="fips-strip">{lead} {parts} · PREFERRED TEMP <b>{temp}°F</b> '
+            f'· CHANGE THEM ON F1 RANK</div>')
+
+
 def panel_head(title, note=""):
     """Amber uppercase panel title with an optional dim note on the right."""
     st.html(f'<div class="fips-panel-head"><span class="fips-panel-title">{escape(title)}</span>'
