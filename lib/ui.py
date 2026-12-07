@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from lib.data import load_counties, split_by_blanks
+from lib.data import DATA_DIR, load_counties, split_by_blanks
 from lib.factors import FACTORS
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -18,11 +18,18 @@ TAGLINE = "Where should a finance graduate live? US counties ranked by your prio
 
 
 @st.cache_data(show_spinner=False)
-def get_data():
-    """Load the county table once per server and apply the blank-value rule (lib/data.py)."""
+def _load_cached(file_stamp):
+    """Load the county table and apply the blank-value rule (lib/data.py).
+    `file_stamp` (the data file's last-change time) is part of the cache key, so a new
+    data/counties.csv is loaded fresh instead of serving the old cached copy."""
     df = load_counties()
     scored, excluded, blank_counts = split_by_blanks(df)
     return df, scored, excluded, blank_counts
+
+
+def get_data():
+    """(all counties, scored counties, excluded counties, blank count per factor)."""
+    return _load_cached((DATA_DIR / "counties.csv").stat().st_mtime_ns)
 
 
 def load_theme():
