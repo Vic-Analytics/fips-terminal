@@ -215,3 +215,9 @@ table.fips-cmp tr.total td { border-top: 2px solid var(--border); font-size: 1.1
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---- chart legends (HTML rows under each chart title, lib/charts.py legend_html) ---- */
+.fips-chart-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin: 0.2rem 0 0.1rem;
+  font-size: 0.95rem; letter-spacing: 0.06em; color: var(--text); }
+.fips-swatch { display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+.fips-swatch i { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 2px; }

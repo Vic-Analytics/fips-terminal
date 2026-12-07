@@ -17,6 +17,7 @@ with st.container(border=True, key="panel_chart_stack"):
     ui.panel_head("WHAT DRIVES THE TOP COUNTIES", "HOVER A PIECE FOR ITS PERCENTILE × WEIGHT")
     size = st.segmented_control("HOW MANY COUNTIES", list(SIZES), default="TOP 10", key="chart_size") or "TOP 10"
     charts.show(charts.contribution_bar(table, weights, SIZES[size]))
+    st.html(charts.factor_legend())
     st.html('<div class="fips-legend"><span>Each bar is one county\'s fit score, split into the points each '
             'factor adds: <b>weight × percentile</b>. The pieces add up to the fit score at the end of the bar. '
             'A long piece means the county is strong on a factor you gave a lot of points to.</span>'
@@ -37,6 +38,8 @@ with st.container(border=True, key="panel_chart_pair"):
                 st.html(f'<div class="fips-alert is-amber">{escape(unranked[0])} IS NOT RANKED (a blank value), so it '
                         'has no percentiles and only the other county is drawn.</div>')
             charts.show(charts.comparison_bars(a, b, temp))
+            st.html(charts.legend_html([(color, f"{side}: {c['name']}") for c, color, side in
+                                        ((a, charts.AMBER, "A"), (b, charts.CYAN, "B")) if c["ranked"]]))
             st.html('<div class="fips-legend"><span><b>Percentile</b>: the share of the scored counties this '
                     'county does at least as well as, so 100 = best. Lower-is-better factors are flipped, so a '
                     'longer bar is always better.</span><span><b>▲</b> higher is better · <b>▼</b> lower is '

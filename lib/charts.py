@@ -14,6 +14,7 @@ Colors
 """
 import json
 import math
+from html import escape
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -65,6 +66,18 @@ def show(fig):
     st.plotly_chart(fig, theme=None, config=PLOT_CONFIG, width="stretch")
 
 
+def legend_html(items):
+    """A legend row in HTML: [(color, label), ...]. Unlike a Plotly legend it wraps onto more
+    lines on a narrow screen instead of covering the chart."""
+    spans = "".join(f'<span class="fips-swatch"><i style="background:{c}"></i>{escape(t)}</span>'
+                    for c, t in items)
+    return f'<div class="fips-chart-legend">{spans}</div>'
+
+
+def factor_legend():
+    return legend_html([(FACTOR_COLORS[f["key"]], f["label"]) for f in FACTORS])
+
+
 # ---- chart 1: what drives each top county's fit score ----------------------------------------
 def contribution_bar(table, weights, n=10):
     """Horizontal stacked bar for the top `n` counties.
@@ -90,10 +103,10 @@ def contribution_bar(table, weights, n=10):
     fig.update_layout(
         template=TEMPLATE, barmode="stack", height=150 + 34 * len(top),
         title=dict(text=f"WHAT MAKES UP THE FIT SCORE · TOP {len(top)} COUNTIES"),
-        xaxis=dict(title=dict(text="FIT SCORE POINTS (WEIGHT × PERCENTILE), 0-100"), range=[0, 105],
+        xaxis=dict(title=dict(text="FIT SCORE POINTS, 0-100 (WEIGHT × PCTL)"), range=[0, 105],
                    dtick=10),
         yaxis=dict(title=dict(text="COUNTY (RANK)")),
-        legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0, traceorder="normal"),
+        showlegend=False,   # the legend is an HTML row (legend_html), which wraps on small screens
         bargap=0.25)
     return fig
 
@@ -121,10 +134,10 @@ def comparison_bars(a, b, temp):
     fig.update_layout(
         template=TEMPLATE, barmode="group", height=560, bargap=0.3, bargroupgap=0.08,
         title=dict(text="PERCENTILE BY FACTOR · 100 = BEST OF THE SCORED COUNTIES"),
-        xaxis=dict(title=dict(text="PERCENTILE (0-100), HIGHER IS BETTER FOR EVERY FACTOR"),
+        xaxis=dict(title=dict(text="PERCENTILE, 0-100 (HIGHER = BETTER)"),
                    range=[0, 100], dtick=10),
         yaxis=dict(title=dict(text="FACTOR"), autorange="reversed"),  # first factor, and county A, on top
-        legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0, traceorder="normal"))
+        showlegend=False)   # legend drawn by legend_html
     return fig
 
 
