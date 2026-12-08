@@ -14,7 +14,7 @@ Business, University of Arkansas.
 
 | Key | Page | What is on it |
 |---|---|---|
-| F1 | RANK | The 100-point budget (presets, an optional TAKE THE QUIZ, RESET, SHARE SETTINGS link), the top-5 analysis with RUN ANALYSIS, and the full ranking: rank, fit score, and every factor's value and percentile, with search, TOP 10/25/50/ALL and sortable columns |
+| F1 | RANK | The 100-point budget (presets, an optional TAKE THE QUIZ, RESET, SHARE SETTINGS link), the top-5 analysis with RUN ANALYSIS, and the full ranking: rank, fit score, and every factor's value and percentile, with search, TOP 10/25/50/ALL and sortable columns, and DOWNLOAD CSV of the full ranking |
 | F2 | COMPARE | Two searchable pickers and a side-by-side table: value, unit, percentile and winner for every factor, plus each county's fit score under the current weights |
 | F3 | CHARTS | A stacked bar of what makes up the top counties' fit scores (weight x percentile), and the two compared counties' percentiles factor by factor |
 | F4 | MAP | Every county shaded by fit score, dark to amber; counties without a score in gray; the top 10 outlined |
@@ -73,7 +73,7 @@ check. Run from the project root:
 
 | Script | Checks |
 |---|---|
-| `scripts/qa_final.py` | the final checklist: fresh visit, all points at 0, same county twice, a county with blanks, a shared URL, weights match the points, every fit score recomputed independently from the CSV, labels and units, repository contents |
+| `scripts/qa_final.py` | the final checklist: fresh visit, all points at 0, same county twice, a county with blanks, a shared URL, weights match the points, every fit score recomputed independently from the CSV, labels and units, repository contents, the CSV download |
 | `scripts/check_fit_score.py` | the hand check of Benton County, Arkansas (05007) |
 | `scripts/test_input_panel.py` | the 100-point budget, presets, share links |
 | `scripts/test_ranking.py` | search, table size, columns |

@@ -4,6 +4,7 @@ One row per scored county: rank, move versus equal weights, county and state, fi
 then for each factor its real value (with units) and its 0-100 percentile (inline bar).
 Colors: value text is green when the county does better than the median scored county
 on that factor, red when it does worse (for inverted factors "better" means lower).
+DOWNLOAD CSV saves the full ranking (every scored county, not just the rows on screen).
 """
 from html import escape
 
@@ -81,6 +82,27 @@ def column_config(n):
     return cfg
 
 
+def ranking_csv(table, temp):
+    """The full ranking under the visitor's current weights, as CSV bytes.
+
+    One row per scored county, in rank order: rank, county, state, FIPS code (text, so the
+    leading zero of 05007 stays), fit score, then each factor's value and percentile. Every
+    column name carries its unit. Fit scores and percentiles are rounded to 3 decimals."""
+    out = pd.DataFrame({
+        "RANK": table["rank"],
+        "COUNTY": table["county"],
+        "STATE": table["state"],
+        "FIPS": table["GEOID"].astype(str).str.zfill(5),
+        "FIT SCORE (0-100)": table["fit"].round(3),
+    })
+    for f in FACTORS:
+        best = (f"closest to {temp} deg F" if f["direction"] == "closer" else "best")
+        out[f"{f['label']} ({f['unit']})"] = table[f["column"]]
+        out[f"{f['label']} PERCENTILE (0-100, 100 = {best})"] = table[f"pct_{f['key']}"].round(3)
+    # utf-8-sig adds a marker that tells Excel the file is UTF-8 (county names such as Doña Ana).
+    return out.to_csv(index=False).encode("utf-8-sig")
+
+
 def legend(n):
     st.html(f"""<div class="fips-legend">
       <span><b class="fips-green">GREEN</b> better than the median scored county on that column</span>
@@ -127,6 +149,12 @@ def ranking_panel(scored, excluded, points, temp, table):
                          height=min(len(view), 15) * 35 + 40, key="rank_table")
         else:
             st.html('<div class="fips-alert is-amber">NO SCORED COUNTY MATCHES THAT SEARCH.</div>')
+        st.download_button("DOWNLOAD CSV", data=ranking_csv(table, temp),
+                           file_name="fips_terminal_ranking.csv", mime="text/csv",
+                           key="dl_csv", on_click="ignore",
+                           help=f"All {n:,} scored counties under your current weights: rank, "
+                                "county, state, FIPS, fit score, and every factor's value and "
+                                "percentile. Ignores the search box and the TOP 10/25/50 choice.")
 
         # A county the visitor looks for may be excluded for blank values: say so, and why.
         if query.strip():

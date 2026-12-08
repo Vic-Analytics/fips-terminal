@@ -7,12 +7,13 @@ One section per item on the Stage 11 list:
   2. all points at 0                                  7. the fit score matches the methodology
   3. the same county twice                            8. labels and units
   4. a county with blanks                             9. the repository: public files only
-  5. a shared URL
+  5. a shared URL                                    10. the CSV download of the ranking
 Item 7 rebuilds every fit score from data/counties.csv with its own few lines of numpy,
 without lib/scoring.py, and compares them with what the page shows.
 The live-site checks (private window, real phone) are in output/stage11_qa_report.md.
 """
 import ast
+import io
 import json
 import re
 import subprocess
@@ -25,6 +26,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from streamlit.runtime.memory_media_file_storage import MemoryMediaFileStorage  # noqa: E402
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from lib.factors import FACTORS, KEYS, PRESETS  # noqa: E402
@@ -241,5 +243,55 @@ code = " ".join((ROOT / f).read_text(encoding="utf-8") for f in files
 check("no absolute paths in the code (relative to each file only)",
       not re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/][A-Za-z]|/Users/|/home/",
                     code.replace("https://", "").replace("http://", "")))
+
+print("10. The CSV download of the ranking (F1)")
+# The test runner keeps downloads in a hidden in-memory store. Record each file as the app hands
+# it over, so the checks below read the exact bytes a visitor would download.
+served = {}
+_store = MemoryMediaFileStorage.load_and_get_id
+
+
+def _keep(self, path_or_data, mimetype, kind, filename=None):
+    if filename:
+        served[filename] = path_or_data
+    return _store(self, path_or_data, mimetype, kind, filename)
+
+
+MemoryMediaFileStorage.load_and_get_id = _keep
+pts, temp = PRESETS["SAVER"]["points"], 45
+at = open_app({k: str(v) for k, v in pts.items()} | {"temp": str(temp)})
+at.text_input(key="search").set_value("TX").run()          # the screen now shows Texas, TOP 10
+MemoryMediaFileStorage.load_and_get_id = _store
+btn = at.get("download_button")
+check("F1 has one DOWNLOAD CSV button",
+      len(btn) == 1 and btn[0].proto.label == "DOWNLOAD CSV" and not at.exception)
+csv = pd.read_csv(io.BytesIO(served["fips_terminal_ranking.csv"]), dtype={"FIPS": str})
+check(f"it holds the full ranking, {len(csv):,} counties, while the screen shows 10 Texas rows",
+      len(csv) == len(complete) and csv["STATE"].nunique() > 1)
+want = ["RANK", "COUNTY", "STATE", "FIPS", "FIT SCORE (0-100)"]
+for f in FACTORS:
+    best = f"closest to {temp} deg F" if f["direction"] == "closer" else "best"
+    want += [f"{f['label']} ({f['unit']})", f"{f['label']} PERCENTILE (0-100, 100 = {best})"]
+check("columns: rank, county, state, FIPS, fit score, then each factor's value and percentile, "
+      "units in every name", list(csv.columns) == want)
+names = csv["COUNTY"] + ", " + csv["STATE"]
+geo = raw.set_index(raw["county"] + ", " + raw["state"])["GEOID"]
+check("FIPS is 5-digit text with its leading zero (Benton County, AR = 05007) and matches the data",
+      csv["FIPS"].str.fullmatch(r"\d{5}").all() and (csv["FIPS"].values == names.map(geo).values).all()
+      and csv.loc[names == "Benton County, AR", "FIPS"].item() == "05007")
+ind = independent_fit(pts, temp)
+gap = np.abs(csv["FIT SCORE (0-100)"].values - ind.reindex(names).values).max()
+check(f"fit scores use the visitor's weights (SAVER, {temp}°F), recomputed independently "
+      f"(largest gap {gap:.1e}; the file rounds to 3 decimals, so up to 0.0005)", gap < 0.0005 + 1e-9)
+check("rows are in rank order 1..n, best fit first",
+      list(csv["RANK"]) == list(range(1, len(csv) + 1))
+      and csv["FIT SCORE (0-100)"].is_monotonic_decreasing)
+vals = complete.set_index(complete["county"] + ", " + complete["state"]).reindex(names)
+check("each factor's value is the value in data/counties.csv",
+      all(np.allclose(csv[f"{f['label']} ({f['unit']})"].values, vals[f["column"]].values)
+          for f in FACTORS))
+pct_cols = [c for c in csv.columns if "PERCENTILE" in c]
+check("every percentile is between 0 and 100",
+      bool(csv[pct_cols].ge(0).all().all() and csv[pct_cols].le(100).all().all()))
 
 print(f"\nALL {len(results)} FINAL QA CHECKS PASSED")
