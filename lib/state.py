@@ -120,6 +120,16 @@ def apply_preset(name):
     _clear_link()
 
 
+def apply_quiz(points, temp):
+    """The quiz's answers become the visitor's points (and temperature), like a preset.
+    The panel then shows them as usual, and every box can still be edited."""
+    st.session_state[POINTS] = dict(points)
+    if temp is not None:
+        st.session_state[TEMP] = temp
+    _clear_link()
+    st.session_state["url_note"] = ("ok", "Points set by the quiz. Edit any box to adjust them.")
+
+
 def reset():
     """Back to where a new visitor starts: BALANCED and the default temperature."""
     apply_preset(DEFAULT_PRESET)

@@ -14,14 +14,16 @@ Business, University of Arkansas.
 
 | Key | Page | What is on it |
 |---|---|---|
-| F1 | RANK | The 100-point budget (presets, RESET, SHARE SETTINGS link), the top-5 analysis with RUN ANALYSIS, and the full ranking: rank, fit score, and every factor's value and percentile, with search, TOP 10/25/50/ALL and sortable columns |
+| F1 | RANK | The 100-point budget (presets, an optional TAKE THE QUIZ, RESET, SHARE SETTINGS link), the top-5 analysis with RUN ANALYSIS, and the full ranking: rank, fit score, and every factor's value and percentile, with search, TOP 10/25/50/ALL and sortable columns |
 | F2 | COMPARE | Two searchable pickers and a side-by-side table: value, unit, percentile and winner for every factor, plus each county's fit score under the current weights |
 | F3 | CHARTS | A stacked bar of what makes up the top counties' fit scores (weight x percentile), and the two compared counties' percentiles factor by factor |
 | F4 | MAP | Every county shaded by fit score, dark to amber; counties without a score in gray; the top 10 outlined |
 | F5 | HOW THIS WORKS | Sources and dates, which counties are scored, how points become weights, how the fit score is computed (with a worked example for any county), caveats |
 
-Also: a ticker tape of the top 20 with places gained or lost versus equal weights,
-count-up numbers, an optional sound effect (off by default, Web Audio, no files), F1-F5
+Also: an optional quiz of seven trade-off questions that fills in the 100 points for the
+visitor (who can still edit every box afterwards), a ticker tape of the top 20 with places
+gained or lost versus equal weights, count-up numbers, optional sound effects and optional
+quiet background music (both off by default, made with Web Audio, no audio files), F1-F5
 keyboard shortcuts, and a layout that works on phones. Visitors whose system asks for
 reduced motion get no animation. Every required part works without JavaScript.
 
@@ -79,6 +81,7 @@ check. Run from the project root:
 | `scripts/test_charts.py` | the charts and the map against the engine |
 | `scripts/test_how_it_works.py` | every number on the methodology page |
 | `scripts/test_motion.py` | the ticker, the reveal, timing, reduced motion |
+| `scripts/test_quiz_music.py` | every possible set of quiz answers, the quiz in the app, the music toggle |
 
 ## What is in this repository
 

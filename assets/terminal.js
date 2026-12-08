@@ -12,6 +12,10 @@
      4. the SKIP ANIMATION button of the top-5 reveal
      5. SOUND ON/OFF: short blips and a chime made with the Web Audio API
         (no sound files). Off by default; the choice is kept in this browser.
+     6. MUSIC ON/OFF: a quiet ambient loop, also made with the Web Audio API
+        (no music files). Off by default; the choice is kept in this browser.
+        It never starts by itself when a page opens: if the visitor turned it
+        on last time, it starts at their first click or key press.
    Visitors who ask for reduced motion get no count-up (CSS stops the rest).
 
    WARNING: never write an HTML tag in this file, not even inside a comment.
@@ -23,7 +27,7 @@
   if (window.FIPS_READY) { return; }
   window.FIPS_READY = true;
 
-  // Tells the CSS that the helper is running, so it can show the SKIP and SOUND buttons.
+  // Tells the CSS that the helper is running, so it can show the SKIP, SOUND and MUSIC buttons.
   document.documentElement.classList.add("fips-js");
   var reducedMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,7 +99,7 @@
     if (pending) { return; }
     pending = true;
     requestAnimationFrame(function () {
-      pending = false; scanCountUps(); syncSoundButtons(); watchReveal();
+      pending = false; scanCountUps(); syncSoundButtons(); syncMusicButtons(); watchReveal();
     });
   }).observe(document.body, { childList: true, subtree: true });
 
@@ -160,13 +164,109 @@
   }
   syncSoundButtons();
 
-  // ---- 4. buttons inside our HTML: SOUND and SKIP ANIMATION ----------
+  // ---- 6. background music --------------------------------------------
+  // Four soft chords (A minor 7, F major 7, C major, G major) that slowly fade into
+  // each other, every 6 seconds, forever. Each chord note is two gentle oscillators
+  // tuned a hair apart, which gives a warm, slightly moving sound. Everything goes
+  // through one quiet volume knob and a filter that takes off the bright top end.
+  var CHORDS = [
+    [110, 220, 261.63, 329.63, 392.00],     // A minor 7  (bass note first, in Hz)
+    [87.31, 174.61, 220, 261.63, 329.63],   // F major 7
+    [65.41, 130.81, 196.00, 261.63, 329.63],// C major
+    [98.00, 196.00, 246.94, 293.66, 392.00] // G major
+  ];
+  var CHORD_EVERY = 6;      // seconds between chords
+  var CHORD_LENGTH = 8;     // seconds each chord lasts, so neighbours overlap and blend
+  var MUSIC_VOLUME = 0.035; // quiet: well under the sound effects
+  var music = null;         // while playing: the volume knob and the chord timer
+
+  function musicOn() {
+    try { return localStorage.getItem("fips-music") === "on"; } catch (e) { return false; }
+  }
+  // One soft note: fades in over 2.5 s, holds, and fades out by the end.
+  function musicNote(ctx, out, freq, t, volume) {
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(volume, t + 2.5);
+    gain.gain.setValueAtTime(volume, t + CHORD_LENGTH - 3);
+    gain.gain.linearRampToValueAtTime(0.0001, t + CHORD_LENGTH);
+    gain.connect(out);
+    [-4, 4].forEach(function (cents, i) {          // two voices, 8 cents apart
+      var osc = ctx.createOscillator();
+      osc.type = i === 0 ? "sine" : "triangle";
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      osc.connect(gain);
+      osc.start(t);
+      osc.stop(t + CHORD_LENGTH + 0.1);
+    });
+  }
+  function playChord(ctx, out, notes) {
+    var t = ctx.currentTime + 0.05;
+    notes.forEach(function (f, i) { musicNote(ctx, out, f, t, i === 0 ? 0.35 : 0.18); });
+  }
+  function startMusic() {
+    if (music) { return; }
+    var ctx = audio();
+    if (!ctx) { return; }
+    var out = ctx.createGain(), soft = ctx.createBiquadFilter();
+    soft.type = "lowpass";
+    soft.frequency.value = 900;                      // removes the bright top end
+    out.gain.setValueAtTime(0.0001, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(MUSIC_VOLUME, ctx.currentTime + 3);   // fade in
+    out.connect(soft);
+    soft.connect(ctx.destination);
+    var n = 0;
+    function next() { playChord(ctx, out, CHORDS[n % CHORDS.length]); n += 1; }
+    next();
+    music = { out: out, soft: soft, timer: setInterval(next, CHORD_EVERY * 1000) };
+  }
+  function stopMusic() {
+    if (!music) { return; }
+    var m = music, ctx = audio();
+    music = null;
+    clearInterval(m.timer);
+    if (ctx) {
+      m.out.gain.cancelScheduledValues(ctx.currentTime);
+      m.out.gain.setValueAtTime(m.out.gain.value, ctx.currentTime);
+      m.out.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 1);   // fade out
+    }
+    setTimeout(function () { m.out.disconnect(); m.soft.disconnect(); }, 1200);
+  }
+  function syncMusicButtons() {
+    var on = musicOn(), btns = document.querySelectorAll("[data-fips-music]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = on ? "MUSIC: ON" : "MUSIC: OFF";
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  syncMusicButtons();
+  // Browsers block sound until the visitor interacts with the page, and the site should
+  // never start music by itself. So if music was left ON last visit, it starts at the
+  // visitor's first click or key press, not when the page opens.
+  function resumeMusic(e) {
+    document.removeEventListener("pointerdown", resumeMusic, true);
+    document.removeEventListener("keydown", resumeMusic, true);
+    var onButton = e && e.target && e.target.closest && e.target.closest("[data-fips-music]");
+    if (musicOn() && !onButton) { startMusic(); }     // a click on MUSIC itself is handled below
+  }
+  document.addEventListener("pointerdown", resumeMusic, true);
+  document.addEventListener("keydown", resumeMusic, true);
+
+  // ---- 4. buttons inside our HTML: SOUND, MUSIC and SKIP ANIMATION ---
   document.addEventListener("click", function (e) {
     var sound = e.target.closest && e.target.closest("[data-fips-sound]");
     if (sound) {
       try { localStorage.setItem("fips-sound", soundOn() ? "off" : "on"); } catch (err) { /* private mode */ }
       syncSoundButtons();
       if (soundOn()) { tone(880, 0, 0.08, 0.05, "square"); }      // a click you can hear
+      return;
+    }
+    var musicBtn = e.target.closest && e.target.closest("[data-fips-music]");
+    if (musicBtn) {
+      try { localStorage.setItem("fips-music", musicOn() ? "off" : "on"); } catch (err) { /* private mode */ }
+      syncMusicButtons();
+      if (musicOn()) { startMusic(); } else { stopMusic(); }
       return;
     }
     var skip = e.target.closest && e.target.closest("[data-fips-skip]");

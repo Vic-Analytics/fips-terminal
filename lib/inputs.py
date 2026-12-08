@@ -7,9 +7,9 @@ from html import escape
 
 import streamlit as st
 
-from lib import state
+from lib import quiz, state
 from lib.ui import panel_head
-from lib.factors import CLIMATE_PREF, FACTORS, KEYS, POINT_BUDGET, PRESETS
+from lib.factors import BY_KEY, CLIMATE_PREF, FACTORS, KEYS, POINT_BUDGET, PRESETS
 from lib.scoring import display_percents
 
 DIRECTION_TAG = {
@@ -61,6 +61,9 @@ def _controls():
     with st.container(horizontal=True, key="presets"):
         for name, p in PRESETS.items():
             st.button(name, help=p["note"], on_click=state.apply_preset, args=(name,))
+        if st.button("TAKE THE QUIZ", key="btn_quiz", help=f"{len(quiz.QUESTIONS)} quick "
+                     "trade-off questions that fill in the points for you. Optional."):
+            _quiz_dialog()
         st.button("RESET", help="Back to BALANCED and 60°F.", on_click=state.reset, key="btn_reset")
         st.button("SHARE SETTINGS", help="Put your points in the page address so the link "
                   "reproduces this ranking.", on_click=state.share, type="primary", key="btn_share")
@@ -69,6 +72,33 @@ def _controls():
         query = "&".join(f"{k}={v}" for k, v in st.query_params.to_dict().items())
         st.caption("SHARE LINK: copy it with the button on the right, or from your address bar.")
         st.code(f"{base}?{query}", language=None)
+
+
+@st.dialog("TAKE THE QUIZ", width="large")
+def _quiz_dialog():
+    """The optional quiz (lib/quiz.py). Its answers fill in the 100 points and the temperature;
+    nothing changes until the visitor presses SET MY POINTS."""
+    st.caption(f"{len(quiz.QUESTIONS)} QUESTIONS. YOUR ANSWERS FILL IN THE {POINT_BUDGET} POINTS. "
+               "AFTERWARDS YOU CAN STILL CHANGE ANY BOX.")
+    answers = {}
+    for n, q in enumerate(quiz.QUESTIONS, start=1):
+        labels = [o["label"] for o in q["options"]]
+        answers[q["id"]] = st.radio(f"{n}. {q['text']}", options=range(len(labels)),
+                                    format_func=lambda i, labels=labels: labels[i],
+                                    index=None, key=f"quiz_{q['id']}")
+    done = sum(a is not None for a in answers.values())
+    if quiz.all_answered(answers):
+        points, temp = quiz.result(answers)
+        parts = " · ".join(f"{escape(BY_KEY[k]['label'])} <b>{points[k]}</b>" for k in KEYS)
+        st.html(f'<div class="fips-quiz-result"><div class="fips-label">YOUR POINTS</div>'
+                f'{parts} · PREFERRED TEMPERATURE <b>{temp}°F</b></div>')
+    else:
+        st.html(f'<div class="fips-quiz-result fips-dim">{done} OF {len(quiz.QUESTIONS)} '
+                'ANSWERED. Answer every question to see your points.</div>')
+    if st.button("SET MY POINTS", type="primary", key="quiz_set",
+                 disabled=not quiz.all_answered(answers)):
+        state.apply_quiz(*quiz.result(answers))
+        st.rerun()                     # a full redraw closes the quiz and shows the new points
 
 
 def _factor_rows(points, weights, used_equal):

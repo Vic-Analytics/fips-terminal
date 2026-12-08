@@ -332,3 +332,8 @@ html.fips-js .fips-sound[aria-pressed="true"] { color: var(--amber); border-colo
   .fips-boot.booting .fips-boot-log { display: none; }
   html.fips-js .fips-boot.booting .fips-skip { display: none; }
 }
+
+/* ---- Quiz (optional input mode, F1) ------------------------------------------------------ */
+.fips-quiz-result { border: 1px solid var(--line, #2A2A2A); border-left: 3px solid #FFB000;
+                    padding: 0.6rem 0.8rem; line-height: 1.7; }
+.fips-quiz-result b { color: #FFB000; }

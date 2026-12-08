@@ -44,8 +44,8 @@ def load_theme():
 
 
 def top_bar():
-    """Site name on the left; sound toggle and live clock on the right (server time until the JS
-    clock starts). The sound button only appears when the JavaScript helper is running."""
+    """Site name on the left; sound and music toggles and live clock on the right (server time
+    until the JS clock starts). The two buttons only appear when the JavaScript helper runs."""
     now = datetime.now(timezone.utc).strftime("%d %b %Y  %H:%M:%S UTC").upper()
     st.html(f"""
     <div class="fips-topbar">
@@ -56,6 +56,8 @@ def top_bar():
       <div class="fips-clock">
         <button type="button" class="fips-sound" data-fips-sound aria-pressed="false"
           title="Sound effects: short blips and a chime when the analysis runs. Off by default.">SOUND: OFF</button>
+        <button type="button" class="fips-sound" data-fips-music aria-pressed="false"
+          title="Quiet background music, made in your browser. Off by default.">MUSIC: OFF</button>
         <span class="live">● LIVE</span><span id="fips-clock-time">{now}</span></div>
     </div>""")
 
